@@ -1,0 +1,79 @@
+* CDL netlist. Root cell is fable_top.
+* Device and model names are fictional.
+
+.SUBCKT fable_grove a z rail_high rail_low
+MP_alder01 n01 a rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_alder01 n01 a rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_alder02 n02 n01 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_alder02 n02 n01 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_alder03 n03 n02 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_alder03 n03 n02 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_alder04 n04 n03 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_alder04 n04 n03 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_alder05 n05 n04 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_alder05 n05 n04 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_alder06 n06 n05 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_alder06 n06 n05 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_alder07 n07 n06 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_alder07 n07 n06 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_alder08 n08 n07 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_alder08 n08 n07 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_alder09 n09 n08 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_alder09 n09 n08 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_alder10 z n09 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_alder10 z n09 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+.ENDS
+
+.SUBCKT fable_harbor a z rail_high rail_low
+MP_cedar01 n01 a rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar01 n01 a rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar02 n02 n01 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar02 n02 n01 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar03 n03 n02 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar03 n03 n02 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar04 n04 n03 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar04 n04 n03 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar05 n05 n04 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar05 n05 n04 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar06 n06 n05 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar06 n06 n05 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar07 n07 n06 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar07 n07 n06 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar08 n08 n07 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar08 n08 n07 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar09 n09 n08 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar09 n09 n08 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar10 n10 n09 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar10 n10 n09 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar11 n11 n10 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar11 n11 n10 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar12 n12 n11 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar12 n12 n11 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar13 n13 n12 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar13 n13 n12 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar14 n14 n13 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar14 n14 n13 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_cedar15 z n14 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_cedar15 z n14 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+.ENDS
+
+.SUBCKT fable_top pin_in pin_out rail_high rail_low
+X_grove n_l1 n_g rail_high rail_low fable_grove M=1
+X_harbor n_rc n_h rail_high rail_low fable_harbor M=1
+R_linen n_g n_r res_linen R=1.5k M=1
+XR_canvas n_r n_rc  res_canvas R=2.5k M=1 $SUB=rail_low
+C_petal n_i1 rail_low cap_petal C=15f M=1
+XC_thorn n_i2 rail_low cap_thorn C=25f M=1 $SUB=rail_low 
+L_willow pin_in n_l1 ind_willow L=4n M=1
+L_aspen n_h n_l2 ind_aspen L=7n M=1
+D_amber n_i3 rail_low diode_amber M=1
+D_coral pin_out rail_low diode_coral M=1
+MP_bramble n_i1 n_l2 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_bramble n_i1 n_l2 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_thistle n_i2 n_i1 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_thistle n_i2 n_i1 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_heather n_i3 n_i2 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_heather n_i3 n_i2 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+MP_sorrel pin_out n_i3 rail_high rail_high pfet_fable W=0.8u L=0.04u M=1
+MN_sorrel pin_out n_i3 rail_low rail_low nfet_fable W=0.4u L=0.04u M=1
+.ENDS
