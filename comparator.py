@@ -1,0 +1,127 @@
+"""Compare parsed netlist devices and subcircuits."""
+
+from models import Device, DeviceType, Subcircuit, Netlist
+
+
+class NetlistComparator:
+	"""Report changed fields as (reference_value, current_value) pairs."""
+
+	def compare_parameters(
+		self, reference_parameters: dict[str, str], current_parameters: dict[str, str]
+	) -> dict:
+		"""Find added, removed, or changed parameters by name."""
+		differences = {}
+
+		all_parameter_names = reference_parameters.keys() | current_parameters.keys()
+
+		for parameter_name in sorted(all_parameter_names):
+			reference_value = reference_parameters.get(parameter_name)
+			current_value = current_parameters.get(parameter_name)
+
+			if reference_value != current_value:
+				differences[parameter_name] = (
+					reference_value,
+					current_value,
+				)
+
+		return differences
+
+	def compare_device(self, reference_device: Device, current_device: Device) -> dict:
+		"""Compare a device's type, ordered nodes, model, and parameters."""
+		differences = {}
+
+		if reference_device.device_type != current_device.device_type:
+			differences["device_type"] = (
+				reference_device.device_type,
+				current_device.device_type,
+			)
+
+		if reference_device.nodes != current_device.nodes:
+			differences["nodes"] = (
+				reference_device.nodes,
+				current_device.nodes,
+			)
+
+		models_match = reference_device.model == current_device.model
+		if reference_device.device_type == current_device.device_type == DeviceType.SUBCIRCUIT:
+			models_match = reference_device.model.upper() == current_device.model.upper()
+
+		if not models_match:
+			differences["model"] = (
+				reference_device.model,
+				current_device.model,
+			)
+
+		parameter_differences = self.compare_parameters(
+			reference_device.parameters,
+			current_device.parameters,
+		)
+
+		if parameter_differences:
+			differences["parameters"] = parameter_differences
+
+		return differences
+
+	def compare_devices(
+		self, reference_devices: dict[str, Device], current_devices: dict[str, Device]
+	) -> dict:
+		"""Group device differences into added, removed, and changed entries."""
+		reference_names = reference_devices.keys()
+		current_names = current_devices.keys()
+		common_names = reference_names & current_names
+		changed_devices = {}
+
+		for device_name in sorted(common_names):
+			device_difference = self.compare_device(
+				reference_devices[device_name],
+				current_devices[device_name],
+			)
+			if device_difference:
+				changed_devices[device_name] = device_difference
+
+		return {
+			"added": sorted(current_names - reference_names),
+			"removed": sorted(reference_names - current_names),
+			"changed": changed_devices,
+		}
+
+	def compare_subcircuit(
+		self, reference_subcircuit: Subcircuit, current_subcircuit: Subcircuit
+	) -> dict:
+		"""Compare a subcircuit's ordered pins and its devices."""
+		differences = {}
+
+		if reference_subcircuit.pins != current_subcircuit.pins:
+			differences["pins"] = (
+				reference_subcircuit.pins,
+				current_subcircuit.pins,
+			)
+
+		device_differences = self.compare_devices(
+			reference_subcircuit.devices,
+			current_subcircuit.devices,
+		)
+
+		if any(device_differences.values()):
+			differences["devices"] = device_differences
+
+		return differences
+
+	def compare_netlists(
+		self, reference_netlist: Netlist, current_netlist: Netlist
+	) -> dict[str, list[str] | dict]:
+		changes_subcircuits = {}
+		reference_names = reference_netlist.subcircuits.keys()
+		current_names = current_netlist.subcircuits.keys()
+		common = reference_names & current_names
+		for name in sorted(common):
+			diff = self.compare_subcircuit(
+				reference_netlist.subcircuits[name], current_netlist.subcircuits[name]
+			)
+			if diff:
+				changes_subcircuits[name] = diff
+		return {
+			"added": sorted(current_names - reference_names),
+			"removed": sorted(reference_names - current_names),
+			"changed": changes_subcircuits,
+		}
