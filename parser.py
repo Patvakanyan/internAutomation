@@ -11,7 +11,7 @@ class Parser:
 
 	def parse_parameters(self, tokens: list[str], line_number: int) -> dict[str, str]:
 		"""Read KEY=value tokens, normalizing parameter names to uppercase."""
-		parameters = {}
+		parameters: dict[str, str] = {}
 
 		for token in tokens:
 			key, separator, value = token.partition("=")

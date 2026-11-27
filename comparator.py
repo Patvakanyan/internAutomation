@@ -1,6 +1,6 @@
 """Compare parsed netlist devices and subcircuits."""
 
-from models import Device, DeviceType, Subcircuit, Netlist
+from models import Device, DeviceType, Netlist, Subcircuit
 
 
 class NetlistComparator:
@@ -8,9 +8,9 @@ class NetlistComparator:
 
 	def compare_parameters(
 		self, reference_parameters: dict[str, str], current_parameters: dict[str, str]
-	) -> dict:
+	) -> dict[str, tuple[str | None, str | None]]:
 		"""Find added, removed, or changed parameters by name."""
-		differences = {}
+		differences: dict[str, tuple[str | None, str | None]] = {}
 
 		all_parameter_names = reference_parameters.keys() | current_parameters.keys()
 
@@ -26,9 +26,11 @@ class NetlistComparator:
 
 		return differences
 
-	def compare_device(self, reference_device: Device, current_device: Device) -> dict:
+	def compare_device(
+		self, reference_device: Device, current_device: Device
+	) -> dict[str, object]:
 		"""Compare a device's type, ordered nodes, model, and parameters."""
-		differences = {}
+		differences: dict[str, object] = {}
 
 		if reference_device.device_type != current_device.device_type:
 			differences["device_type"] = (
@@ -64,12 +66,12 @@ class NetlistComparator:
 
 	def compare_devices(
 		self, reference_devices: dict[str, Device], current_devices: dict[str, Device]
-	) -> dict:
+	) -> dict[str, object]:
 		"""Group device differences into added, removed, and changed entries."""
 		reference_names = reference_devices.keys()
 		current_names = current_devices.keys()
 		common_names = reference_names & current_names
-		changed_devices = {}
+		changed_devices: dict[str, dict[str, object]] = {}
 
 		for device_name in sorted(common_names):
 			device_difference = self.compare_device(
@@ -87,9 +89,9 @@ class NetlistComparator:
 
 	def compare_subcircuit(
 		self, reference_subcircuit: Subcircuit, current_subcircuit: Subcircuit
-	) -> dict:
+	) -> dict[str, object]:
 		"""Compare a subcircuit's ordered pins and its devices."""
-		differences = {}
+		differences: dict[str, object] = {}
 
 		if reference_subcircuit.pins != current_subcircuit.pins:
 			differences["pins"] = (
@@ -109,8 +111,8 @@ class NetlistComparator:
 
 	def compare_netlists(
 		self, reference_netlist: Netlist, current_netlist: Netlist
-	) -> dict[str, list[str] | dict]:
-		changes_subcircuits = {}
+	) -> dict[str, object]:
+		changes_subcircuits: dict[str, dict[str, object]] = {}
 		reference_names = reference_netlist.subcircuits.keys()
 		current_names = current_netlist.subcircuits.keys()
 		common = reference_names & current_names
