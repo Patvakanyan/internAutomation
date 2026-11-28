@@ -20,6 +20,9 @@ build/
 dist/
 *.egg-info/
 
+/test_hierarchy.py
+/test_parser.py
+
 # Local environment variables and credentials
 .env
 .env.*

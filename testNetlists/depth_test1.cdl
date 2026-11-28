@@ -1,0 +1,11 @@
+.SUBCKT LEAF a b
+R1 a b res_model R=1k
+.ENDS LEAF
+
+.SUBCKT MIDDLE a b
+X1 a b LEAF
+.ENDS MIDDLE
+
+.SUBCKT TOP a b
+X1 a b MIDDLE
+.ENDS TOP

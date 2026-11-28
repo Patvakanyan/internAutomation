@@ -1,10 +1,16 @@
 """Compare parsed netlist devices and subcircuits."""
 
+from typing import cast
+
 from models import Device, DeviceType, Netlist, Subcircuit
 
 
 class NetlistComparator:
 	"""Report changed fields as (reference_value, current_value) pairs."""
+
+	def __init__(self, reference_netlist: Netlist, current_netlist: Netlist) -> None:
+		self.reference_netlist = reference_netlist
+		self.current_netlist = current_netlist
 
 	def compare_parameters(
 		self, reference_parameters: dict[str, str], current_parameters: dict[str, str]
@@ -26,9 +32,7 @@ class NetlistComparator:
 
 		return differences
 
-	def compare_device(
-		self, reference_device: Device, current_device: Device
-	) -> dict[str, object]:
+	def compare_device(self, reference_device: Device, current_device: Device) -> dict[str, object]:
 		"""Compare a device's type, ordered nodes, model, and parameters."""
 		differences: dict[str, object] = {}
 
@@ -40,8 +44,8 @@ class NetlistComparator:
 
 		if reference_device.nodes != current_device.nodes:
 			differences["nodes"] = (
-				reference_device.nodes,
-				current_device.nodes,
+				reference_device.nodes.copy(),
+				current_device.nodes.copy(),
 			)
 
 		models_match = reference_device.model == current_device.model
@@ -87,16 +91,14 @@ class NetlistComparator:
 			"changed": changed_devices,
 		}
 
-	def compare_subcircuit(
-		self, reference_subcircuit: Subcircuit, current_subcircuit: Subcircuit
-	) -> dict[str, object]:
+	def compare_subcircuit(self, reference_subcircuit: Subcircuit, current_subcircuit: Subcircuit) -> dict[str, object]:
 		"""Compare a subcircuit's ordered pins and its devices."""
 		differences: dict[str, object] = {}
 
 		if reference_subcircuit.pins != current_subcircuit.pins:
 			differences["pins"] = (
-				reference_subcircuit.pins,
-				current_subcircuit.pins,
+				reference_subcircuit.pins.copy(),
+				current_subcircuit.pins.copy(),
 			)
 
 		device_differences = self.compare_devices(
@@ -109,16 +111,16 @@ class NetlistComparator:
 
 		return differences
 
-	def compare_netlists(
-		self, reference_netlist: Netlist, current_netlist: Netlist
-	) -> dict[str, object]:
+	def compare_netlists(self) -> dict[str, object]:
+		"""Compare the reference and current netlists supplied at initialization."""
 		changes_subcircuits: dict[str, dict[str, object]] = {}
-		reference_names = reference_netlist.subcircuits.keys()
-		current_names = current_netlist.subcircuits.keys()
+		reference_names = self.reference_netlist.subcircuits.keys()
+		current_names = self.current_netlist.subcircuits.keys()
 		common = reference_names & current_names
 		for name in sorted(common):
 			diff = self.compare_subcircuit(
-				reference_netlist.subcircuits[name], current_netlist.subcircuits[name]
+				self.reference_netlist.subcircuits[name],
+				self.current_netlist.subcircuits[name],
 			)
 			if diff:
 				changes_subcircuits[name] = diff
@@ -127,3 +129,31 @@ class NetlistComparator:
 			"removed": sorted(reference_names - current_names),
 			"changed": changes_subcircuits,
 		}
+
+	@staticmethod
+	def print_depth(comparison: dict[str, object], index: int = 0) -> None:
+		"""Print nested changes with sibling fields at the same indentation."""
+		if not comparison:
+			return
+		prefix = "    " * index
+		for name, obj in comparison.items():
+			if isinstance(obj, list):
+				names = cast(list[str], obj)
+				out = ", ".join(names) if names else "none"
+				print(f"{prefix}{name}: {out}")
+			elif isinstance(obj, dict):
+				changes = cast(dict[str, object], obj)
+				print(f"{prefix}{name}:")
+
+				if not changes:
+					print(f"{prefix}    none")
+				else:
+					NetlistComparator.print_depth(changes, index + 1)
+			elif isinstance(obj, tuple):
+				old_value, new_value = cast(tuple[object, object], obj)
+				print(f"{prefix}{name}: {old_value} -> {new_value}")
+
+	@staticmethod
+	def print_comparison(comparison: dict[str, object]) -> None:
+		print("NETLIST COMPARISON")
+		NetlistComparator.print_depth(comparison)

@@ -56,9 +56,7 @@ class Parser:
 		"""Parse a subcircuit instance with a variable number of nodes."""
 		tokens = line.split()
 		if len(tokens) < 3:
-			raise ValueError(
-				f"Line {line_number}: invalid subcircuit instance definition"
-			)
+			raise ValueError(f"Line {line_number}: invalid subcircuit instance definition")
 
 		parameter_start = len(tokens)
 
@@ -100,24 +98,17 @@ class Parser:
 
 		raise ValueError(f"Line {line_number}: unknown device type {device_type}")
 
-	def _parse_subcircuit_header(
-		self, tokens: list[str], line_number: int
-	) -> Subcircuit:
+	def _parse_subcircuit_header(self, tokens: list[str], line_number: int) -> Subcircuit:
 		"""Read the name and pins from a .SUBCKT directive."""
 		if len(tokens) < 3:
 			raise ValueError(f"Line {line_number}: invalid subcircuit definition")
 
 		return Subcircuit(name=tokens[1], pins=tokens[2:])
 
-	def _validate_subcircuit_end(
-		self, tokens: list[str], subcircuit: Subcircuit, line_number: int
-	) -> None:
+	def _validate_subcircuit_end(self, tokens: list[str], subcircuit: Subcircuit, line_number: int) -> None:
 		"""Check that an optional .ENDS name matches the open subcircuit."""
 		if len(tokens) > 1 and tokens[1].upper() != subcircuit.name.upper():
-			raise ValueError(
-				f"Line {line_number}: .ENDS name {tokens[1]} does not match "
-				f"subcircuit {subcircuit.name}"
-			)
+			raise ValueError(f"Line {line_number}: .ENDS name {tokens[1]} does not match subcircuit {subcircuit.name}")
 
 	def parse_subcircuits(self) -> dict[str, Subcircuit]:
 		"""Collect subcircuits by uppercase key, preserving their original names."""
@@ -136,16 +127,13 @@ class Parser:
 			if directive == ".SUBCKT":
 				if current_subcircuit is not None:
 					raise ValueError(
-						f"Line {line_number}: missing .ENDS for subcircuit "
-						f"{current_subcircuit.name} before .SUBCKT"
+						f"Line {line_number}: missing .ENDS for subcircuit {current_subcircuit.name} before .SUBCKT"
 					)
 
 				new_subcircuit = self._parse_subcircuit_header(tokens, line_number)
 				subcircuit_key = new_subcircuit.name.upper()
 				if subcircuit_key in subcircuits:
-					raise ValueError(
-						f"Line {line_number}: duplicate subcircuit {new_subcircuit.name}"
-					)
+					raise ValueError(f"Line {line_number}: duplicate subcircuit {new_subcircuit.name}")
 
 				current_subcircuit = new_subcircuit
 				subcircuit_start_line = line_number
@@ -172,8 +160,7 @@ class Parser:
 
 		if current_subcircuit is not None:
 			raise ValueError(
-				f"Line {subcircuit_start_line}: missing .ENDS for subcircuit "
-				f"{current_subcircuit.name} at end of input"
+				f"Line {subcircuit_start_line}: missing .ENDS for subcircuit {current_subcircuit.name} at end of input"
 			)
 
 		return subcircuits
