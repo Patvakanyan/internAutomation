@@ -1,0 +1,8 @@
+* EXTERNAL_CELL is deliberately undefined: depth is unknown, not a parse error.
+.SUBCKT CHILD in out
+XEXT in out EXTERNAL_CELL
+.ENDS CHILD
+
+.SUBCKT TOP in out
+XCHILD in out CHILD
+.ENDS TOP

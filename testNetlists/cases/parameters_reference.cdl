@@ -1,0 +1,7 @@
+* Global parameter baseline. Multiple assignments and multiple .PARAM lines.
+.param supply=1.2 scale=1 old_bias=0.6
+.PARAM rload=1k unchanged=5
+
+.SUBCKT top in out
+R1 in out resistor R=rload
+.ENDS top

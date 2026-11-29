@@ -1,0 +1,4 @@
+.SUBCKT first a b
+R1 a b resistor R=1k
+.SUBCKT second a b
+.ENDS second

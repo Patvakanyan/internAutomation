@@ -1,0 +1,20 @@
+* Same parsed circuit as comparison_reference.cdl.
+* Reordered definitions/devices/parameters, whitespace, and supported case changes.
+.subckt TOP in out vdd vss
+rKEEP in out resistor r=10k
+x2 mid out vdd vss leaf scale=1
+x1 in mid vdd vss LeAf $sub=vss scale=1
+.ends top
+
+.subckt LEGACY in out
+r1 in out resistor r=5k
+.ends legacy
+
+.subckt LEAF in out vdd vss
+d1 out vss diode area=1
+l1 in out inductor l=3n
+c1 out vss capacitor c=2p
+r1   in   out   resistor   tc=0   r=1k
+mn1 out in vss vss nmos m=1 l=0.18u w=1u
+mp1 out in vdd vdd pmos l=0.18u m=1 w=2u
+.ends leaf

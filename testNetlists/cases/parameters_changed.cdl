@@ -1,0 +1,8 @@
+* Add NEW_BIAS, remove OLD_BIAS, change SUPPLY and RLOAD.
+* SCALE and UNCHANGED keep their values. The subcircuit stays identical.
+.PARAM SUPPLY=1.8 SCALE=1 NEW_BIAS=0.9
+.param RLOAD=2k UNCHANGED=5
+
+.SUBCKT top in out
+R1 in out resistor R=rload
+.ENDS top

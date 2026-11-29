@@ -1,0 +1,3 @@
+.SUBCKT top a b
+M1 a b vss vss
+.ENDS top

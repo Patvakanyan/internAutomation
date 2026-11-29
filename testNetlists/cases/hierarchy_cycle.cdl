@@ -1,0 +1,12 @@
+* Valid syntax with a deliberate LOOP_A -> LOOP_B -> LOOP_A hierarchy cycle.
+.SUBCKT LOOP_A in out
+XNEXT in out LOOP_B
+.ENDS LOOP_A
+
+.SUBCKT LOOP_B in out
+XBACK in out LOOP_A
+.ENDS LOOP_B
+
+.SUBCKT TOP in out
+XLOOP in out LOOP_A
+.ENDS TOP

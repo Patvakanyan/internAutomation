@@ -1,13 +1,16 @@
 """Parse CDL subcircuits and their device definitions."""
 
-from models import Device, DeviceType, Subcircuit, Netlist
+from pathlib import Path
+
+from models import Device, DeviceType, Netlist, Subcircuit
 
 
 class Parser:
-	"""Build subcircuits from netlist text and report invalid line numbers."""
+	"""Build subcircuits from a CDL file and report invalid line numbers."""
 
-	def __init__(self, data: str) -> None:
-		self.data = data
+	def __init__(self, filename: str | Path) -> None:
+		"""Store the CDL file path to open for each parse."""
+		self.filename = Path(filename)
 
 	def parse_parameters(self, tokens: list[str], line_number: int) -> dict[str, str]:
 		"""Read KEY=value tokens, normalizing parameter names to uppercase."""
@@ -21,10 +24,15 @@ class Parser:
 
 		return parameters
 
+	def parse_param_line(self, line: str, line_number: int) -> dict[str, str]:
+		"""Parse a .PARAM line, normalizing parameter names to uppercase."""
+		tokens = line.split()
+		return self.parse_parameters(tokens[1:], line_number)
+
 	def parse_mos(self, line: str, line_number: int) -> Device:
 		"""Parse a MOS device with drain, gate, source, and bulk nodes."""
 		tokens = line.split()
-		if len(tokens) < 6:
+		if len(tokens) < 6 or any("=" in token for token in tokens[1:6]):
 			raise ValueError(f"Line {line_number}: invalid MOS device definition")
 
 		return Device(
@@ -39,7 +47,7 @@ class Parser:
 		"""Parse a resistor, capacitor, inductor, or diode with two nodes."""
 		tokens = line.split()
 
-		if len(tokens) < 4:
+		if len(tokens) < 4 or any("=" in token for token in tokens[1:4]):
 			raise ValueError(f"Line {line_number}: invalid device definition")
 
 		parameters = self.parse_parameters(tokens[4:], line_number)
@@ -65,7 +73,6 @@ class Parser:
 				parameter_start = token_index
 				break
 
-		# The last token before the parameters names the referenced subcircuit.
 		positional_tokens = tokens[1:parameter_start]
 		if len(positional_tokens) < 2:
 			raise ValueError(f"Line {line_number}: invalid subcircuit instance")
@@ -99,11 +106,30 @@ class Parser:
 		raise ValueError(f"Line {line_number}: unknown device type {device_type}")
 
 	def _parse_subcircuit_header(self, tokens: list[str], line_number: int) -> Subcircuit:
-		"""Read the name and pins from a .SUBCKT directive."""
+		"""Read ordered pins followed by local KEY=value parameter defaults."""
 		if len(tokens) < 3:
 			raise ValueError(f"Line {line_number}: invalid subcircuit definition")
 
-		return Subcircuit(name=tokens[1], pins=tokens[2:])
+		parameter_start = len(tokens)
+
+		for token_index, token in enumerate(tokens[2:], start=2):
+			if "=" in token:
+				parameter_start = token_index
+				break
+
+		pins = tokens[2:parameter_start]
+		if not pins:
+			raise ValueError(f"Line {line_number}: invalid subcircuit definition")
+
+		parameters = self.parse_parameters(tokens[parameter_start:], line_number)
+
+		subcircuit = Subcircuit(
+			name=tokens[1],
+			pins=pins,
+		)
+		subcircuit.parameters.update(parameters)
+
+		return subcircuit
 
 	def _validate_subcircuit_end(self, tokens: list[str], subcircuit: Subcircuit, line_number: int) -> None:
 		"""Check that an optional .ENDS name matches the open subcircuit."""
@@ -112,60 +138,68 @@ class Parser:
 
 	def parse_subcircuits(self) -> dict[str, Subcircuit]:
 		"""Collect subcircuits by uppercase key, preserving their original names."""
-		subcircuits: dict[str, Subcircuit] = {}
+		return self.parse_netlist().subcircuits
+
+	def parse_netlist(self) -> Netlist:
+		"""Parse global parameters and subcircuits with their local parameters."""
+		netlist = Netlist()
+		subcircuits = netlist.subcircuits
 		current_subcircuit: Subcircuit | None = None
 		subcircuit_start_line = None
 
-		for line_number, line in enumerate(self.data.splitlines(), start=1):
-			line = line.strip()
-			if not line or line.startswith("*"):
-				continue
+		with self.filename.open("r", encoding="utf-8") as file:
+			for line_number, line in enumerate(file, start=1):
+				line = line.strip()
+				if not line or line.startswith("*"):
+					continue
 
-			tokens = line.split()
-			directive = tokens[0].upper()
+				tokens = line.split()
+				directive = tokens[0].upper()
+				if directive == ".SUBCKT":
+					if current_subcircuit is not None:
+						raise ValueError(
+							f"Line {line_number}: missing .ENDS for subcircuit {current_subcircuit.name} before .SUBCKT"
+						)
 
-			if directive == ".SUBCKT":
-				if current_subcircuit is not None:
-					raise ValueError(
-						f"Line {line_number}: missing .ENDS for subcircuit {current_subcircuit.name} before .SUBCKT"
-					)
+					new_subcircuit = self._parse_subcircuit_header(tokens, line_number)
+					subcircuit_key = new_subcircuit.name.upper()
+					if subcircuit_key in subcircuits:
+						raise ValueError(f"Line {line_number}: duplicate subcircuit {new_subcircuit.name}")
 
-				new_subcircuit = self._parse_subcircuit_header(tokens, line_number)
-				subcircuit_key = new_subcircuit.name.upper()
-				if subcircuit_key in subcircuits:
-					raise ValueError(f"Line {line_number}: duplicate subcircuit {new_subcircuit.name}")
+					current_subcircuit = new_subcircuit
+					subcircuit_start_line = line_number
+					subcircuits[subcircuit_key] = new_subcircuit
+					continue
 
-				current_subcircuit = new_subcircuit
-				subcircuit_start_line = line_number
-				subcircuits[subcircuit_key] = new_subcircuit
-				continue
+				if directive == ".ENDS":
+					if current_subcircuit is None:
+						raise ValueError(f"Line {line_number}: .ENDS without .SUBCKT")
 
-			if directive == ".ENDS":
-				if current_subcircuit is None:
-					raise ValueError(f"Line {line_number}: .ENDS without .SUBCKT")
+					self._validate_subcircuit_end(tokens, current_subcircuit, line_number)
+					current_subcircuit = None
+					subcircuit_start_line = None
+					continue
 
-				self._validate_subcircuit_end(tokens, current_subcircuit, line_number)
-				current_subcircuit = None
-				subcircuit_start_line = None
-				continue
+				if directive == ".PARAM":
+					parameters = self.parse_param_line(line, line_number)
+					if current_subcircuit is None:
+						netlist.parameters.update(parameters)
+					else:
+						current_subcircuit.parameters.update(parameters)
+					continue
 
-			if current_subcircuit is None or line.startswith("."):
-				continue
+				if current_subcircuit is None or line.startswith("."):
+					continue
 
-			device = self.parse_device(line, line_number)
-			device_key = device.name.upper()
-			if device_key in current_subcircuit.devices:
-				raise ValueError(f"Line {line_number}: duplicate device {device.name}")
-			current_subcircuit.devices[device_key] = device
+				device = self.parse_device(line, line_number)
+				device_key = device.name.upper()
+				if device_key in current_subcircuit.devices:
+						raise ValueError(f"Line {line_number}: duplicate device {device.name}")
+				current_subcircuit.devices[device_key] = device
 
 		if current_subcircuit is not None:
 			raise ValueError(
 				f"Line {subcircuit_start_line}: missing .ENDS for subcircuit {current_subcircuit.name} at end of input"
 			)
 
-		return subcircuits
-
-	def parse_netlist(self) -> Netlist:
-		netlist = Netlist()
-		netlist.subcircuits = self.parse_subcircuits()
 		return netlist

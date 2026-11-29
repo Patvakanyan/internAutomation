@@ -1,0 +1,11 @@
+* FIRST: change GAIN, add NEW, remove OLD. Everything else stays the same.
+.param gain=10
+
+.SUBCKT first a b gain=3 new=2 stable=5
+.param offset=0
+R1 a b resistor R=1k
+.ENDS first
+
+.SUBCKT second a b gain=3
+X1 a b first gain=4
+.ENDS second

@@ -1,0 +1,4 @@
+.SUBCKT cell a b
+.ENDS cell
+.SUBCKT CELL a b
+.ENDS CELL

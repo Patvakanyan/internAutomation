@@ -1,0 +1,11 @@
+* Header defaults stay local to their own subcircuit.
+.param gain=10
+
+.SUBCKT first a b gain=2 old=1 stable=5
+.param offset=0
+R1 a b resistor R=1k
+.ENDS first
+
+.SUBCKT second a b gain=3
+X1 a b first gain=4
+.ENDS second

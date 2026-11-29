@@ -1,0 +1,9 @@
+* Same values with different name/directive case, order, and whitespace.
+   .PaRaM UNCHANGED=5 RLOAD=1k
+* .param ignored=99
+.PARAM OLD_BIAS=0.6
+.param SCALE=1 SUPPLY=1.2
+
+.SUBCKT top in out
+R1 in out resistor R=rload
+.ENDS top

@@ -40,6 +40,7 @@ class Device:
 		model: str,
 		parameters: dict[str, str],
 	) -> None:
+		"""Store the device's name, type, ordered nodes, model, and parameters."""
 		self.name = name
 		self.device_type = device_type
 		self.nodes = nodes
@@ -48,16 +49,20 @@ class Device:
 
 
 class Subcircuit:
-	"""A named group of devices with ordered external pins."""
+	"""A named group of devices with ordered pins and local parameters."""
 
 	def __init__(self, name: str, pins: list[str]) -> None:
+		"""Store the name and pins, and initialize empty devices and parameters."""
 		self.name = name
 		self.pins = pins
 		self.devices: dict[str, Device] = {}
+		self.parameters: dict[str, str] = {}
 
 
 class Netlist:
-	"""A collection of subcircuits indexed by name."""
+	"""A collection of subcircuits and global parameters."""
 
 	def __init__(self) -> None:
+		"""Initialize empty subcircuit and global parameter mappings."""
 		self.subcircuits: dict[str, Subcircuit] = {}
+		self.parameters: dict[str, str] = {}

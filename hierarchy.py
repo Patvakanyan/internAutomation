@@ -1,10 +1,12 @@
-from models import Netlist, DeviceType
 from collections import deque
+
+from models import DeviceType, Netlist
 
 
 class Hierarchy:
 	@staticmethod
 	def get_top_subcircuits(netlist: Netlist) -> list[str]:
+		"""Return sorted names of subcircuits that no subcircuit references."""
 		all_subcircuits = set(netlist.subcircuits)
 		referenced_subcircuits: set[str] = set()
 
@@ -20,6 +22,7 @@ class Hierarchy:
 
 	@staticmethod
 	def get_children(netlist: Netlist, subcircuit_name: str) -> tuple[list[str], list[str]]:
+		"""Return sorted lists of defined and unresolved child subcircuit names."""
 		subcircuit = netlist.subcircuits[subcircuit_name.upper()]
 
 		children: set[str] = set()
@@ -36,6 +39,7 @@ class Hierarchy:
 
 	@staticmethod
 	def get_instance_levels(netlist: Netlist, top_name: str) -> dict[str, int]:
+		"""Map instance paths to levels from zero, raising ValueError on cycles."""
 		top_name = top_name.upper()
 		levels = {top_name: 0}
 		queue = deque([(top_name, top_name, {top_name})])
@@ -59,6 +63,10 @@ class Hierarchy:
 
 	@staticmethod
 	def _get_depth(netlist: Netlist, subcircuit_name: str, cycle: set[str]) -> int | None:
+		"""Find maximum child depth while tracking ancestors to detect cycles.
+
+		Return None for unresolved descendants and raise ValueError on cycles.
+		"""
 		children, unresolved = Hierarchy.get_children(netlist, subcircuit_name)
 		subcircuit_name = subcircuit_name.upper()
 
@@ -82,15 +90,17 @@ class Hierarchy:
 
 	@staticmethod
 	def get_depth(netlist: Netlist, subcircuit_name: str) -> int | None:
+		"""Return maximum nesting depth, or None for unresolved descendants.
+		Leaf subcircuits have depth zero. Raise ValueError if a cycle is found.
+		"""
 		return Hierarchy._get_depth(netlist, subcircuit_name, set())
 
 	@staticmethod
 	def print_depths(netlist: Netlist) -> None:
+		"""Print each subcircuit's depth, using Unknown for unresolved descendants."""
 		print("Subcircuit depths:")
-
 		for subcircuit_name in netlist.subcircuits:
 			depth = Hierarchy.get_depth(netlist, subcircuit_name)
-
 			if depth is None:
 				print(f"    {subcircuit_name}: Unknown")
 			else:
@@ -98,6 +108,7 @@ class Hierarchy:
 
 	@staticmethod
 	def print_hierarchy(netlist: Netlist, top_name: str) -> None:
+		"""Print instance paths, types, and levels, followed by all subcircuit depths."""
 		levels = Hierarchy.get_instance_levels(netlist, top_name)
 		instance_types = {top_name.upper(): top_name.upper()}
 

@@ -1,0 +1,15 @@
+* Global GAIN is separate from local declarations and instance parameters.
+.param gain=10 bias=1
+
+.SUBCKT first a b
+.param gain=2 offset=0 old=1 stable=5 after=99
+R1 a b resistor R=1k
+.ENDS first
+
+* A declaration after .ENDS is global again.
+.param after=7
+
+.SUBCKT second a b
+.param gain=3
+X1 a b first gain=4
+.ENDS second

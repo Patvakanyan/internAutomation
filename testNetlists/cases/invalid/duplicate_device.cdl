@@ -1,0 +1,4 @@
+.SUBCKT top a b
+R1 a b resistor R=1k
+r1 a b resistor R=2k
+.ENDS top

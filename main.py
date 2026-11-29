@@ -1,6 +1,5 @@
 """Print netlist differences and hierarchy levels."""
 
-from pathlib import Path
 import sys
 
 from comparator import NetlistComparator
@@ -9,20 +8,18 @@ from parser import Parser
 
 
 def main() -> None:
+	"""Compare two CDL files from the command line and print their hierarchies."""
 	argv = sys.argv
 
 	if len(argv) != 3:
-		print(f"Usage: python {argv[0]} <reference_file> <netlist_file>")
+		print(f"Usage: python {argv[0]} <reference_file> <netlist_file>", file=sys.stderr)
 		sys.exit(1)
 
 	reference_file = argv[1]
 	netlist_file = argv[2]
 
-	reference_text = Path(reference_file).read_text(encoding="utf-8")
-	netlist_text = Path(netlist_file).read_text(encoding="utf-8")
-
-	reference_parser = Parser(reference_text)
-	current_parser = Parser(netlist_text)
+	reference_parser = Parser(reference_file)
+	current_parser = Parser(netlist_file)
 
 	reference_netlist = reference_parser.parse_netlist()
 	current_netlist = current_parser.parse_netlist()
@@ -45,4 +42,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-	main()
+	try:
+		main()
+	except (OSError, ValueError) as error:
+		print(f"Error: {error}", file=sys.stderr)
+		sys.exit(1)

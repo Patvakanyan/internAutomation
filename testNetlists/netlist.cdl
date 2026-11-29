@@ -63,7 +63,7 @@ x_harbor n_rc n_h rail_high rail_low fable_harbor M=1
 R_linen n_g n_r res_linen R=1.5k M=1
 XR_canvas n_r n_rc  res_canvas R=2.5k M=1 $SUB=rail_low
 C_petal n_i1 rail_low cap_petal C=15f M=1
-XC_thorn n_i2 rail_low cap_thorn C=25f M=1 $SUB=rail_low 
+XC_thorn n_i2 rail_low cap_thorn C=25f M=1 $SUB=rail_low
 L_willow pin_in n_l1 ind_willow L=4n M=1
 D_amber n_i3 rail_low diode_amber M=1
 D_coral pin_out rail_low diode_coral M=1

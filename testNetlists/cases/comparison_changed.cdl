@@ -1,0 +1,20 @@
+* Deliberate pin, node, model, parameter, device, and subcircuit changes.
+* Primitive model pmos -> PMOS is intentionally treated as a change.
+.SUBCKT leaf out in vdd vss
+MP1 out in vdd vdd PMOS W=3u L=0.18u NF=2
+MN1 out ctrl vss vss nmos W=1u L=0.18u M=1
+R1 in out resistor R=2k TC=0
+C2 out vss capacitor C=4p
+L1 in out inductor L=3n
+D1 out vss diode AREA=2
+.ENDS leaf
+
+.SUBCKT extra in out vdd vss
+R1 in out resistor R=5k
+.ENDS extra
+
+.SUBCKT top in out vdd vss
+X1 in mid vdd vss extra SCALE=2 $SUB=vss
+X2 in out vdd vss leaf SCALE=1
+Rnew in out resistor R=20k
+.ENDS top

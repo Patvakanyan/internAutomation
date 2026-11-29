@@ -1,0 +1,3 @@
+.SUBCKT top a b
+Z1 a b unknown_model
+.ENDS top

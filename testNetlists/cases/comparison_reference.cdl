@@ -1,0 +1,19 @@
+* Reference covering all six supported device categories.
+.SUBCKT leaf in out vdd vss
+MP1 out in vdd vdd pmos W=2u L=0.18u M=1
+MN1 out in vss vss nmos W=1u L=0.18u M=1
+R1 in out resistor R=1k TC=0
+C1 out vss capacitor C=2p
+L1 in out inductor L=3n
+D1 out vss diode AREA=1
+.ENDS leaf
+
+.SUBCKT legacy in out
+R1 in out resistor R=5k
+.ENDS legacy
+
+.SUBCKT top in out vdd vss
+X1 in mid vdd vss leaf SCALE=1 $SUB=vss
+X2 mid out vdd vss LEAF SCALE=1
+Rkeep in out resistor R=10k
+.ENDS top

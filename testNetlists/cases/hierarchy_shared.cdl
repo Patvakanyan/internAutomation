@@ -1,0 +1,28 @@
+* Shared children, repeated instances, unequal branch lengths, and two roots.
+
+.SUBCKT LEAF in out
+R1 in out resistor R=1k
+.ENDS LEAF
+
+.SUBCKT MIDDLE in out
+XLEAF in out LEAF
+.ENDS MIDDLE
+
+.SUBCKT LEFT in out
+XLEAF in out LEAF
+.ENDS LEFT
+
+.SUBCKT RIGHT in out
+XMIDDLE in mid MIDDLE
+XDIRECT mid out LEAF
+.ENDS RIGHT
+
+.SUBCKT TOP in out
+XLEFT in n1 LEFT
+XRIGHT n1 n2 RIGHT
+XLEFT_AGAIN n2 out LEFT
+.ENDS TOP
+
+.SUBCKT STANDALONE in out
+R1 in out resistor R=2k
+.ENDS STANDALONE
